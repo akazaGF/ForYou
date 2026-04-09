@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Só pra você 🌻</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:         #0d0a0f;
+      --surface:    #140d16;
+      --card:       #1c1421;
+      --card-hover: #221829;
+      --rose:       #c8687a;
+      --rose-dim:   #9a4d5c;
+      --rose-light: #e8a0aa;
+      --rose-glow:  rgba(200,104,122,.22);
+      --wine:       #6b2438;
+      --blush:      #f2ccd3;
+      --border:     rgba(200,104,122,.16);
+      --border-hi:  rgba(200,104,122,.38);
+      --text:       #ede6e8;
+      --muted:      #8a7882;
+      --font-dis:   'Cormorant Garamond', serif;
+      --font-body:  'DM Sans', sans-serif;
+      --ease: cubic-bezier(.4,0,.2,1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: .45;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 20% 10%, rgba(107,36,56,.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 90%, rgba(200,104,122,.12) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+    .hidden { display: none !important; }
+    @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
+    @keyframes fadeUp  { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes float   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
+    @keyframes blink   { 0%,100%{opacity:1} 50%{opacity:0} }
+    @keyframes pulseRing { 0%,100%{box-shadow:0 0 0 0 var(--rose-glow)} 60%{box-shadow:0 0 0 14px transparent} }
+    @keyframes shimmer { 0%,100%{opacity:.55} 50%{opacity:1} }
+    @keyframes spin    { to{transform:rotate(360deg)} }
+    @keyframes petal-fall {
+      0%  {opacity:0;transform:translateY(-20px) rotate(0deg)}
+      10% {opacity:.35}
+      90% {opacity:.2}
+      100%{opacity:0;transform:translateY(100vh) rotate(360deg)}
+    }
+
+    /* LOCK */
+    #lock-screen {
+      position:fixed; inset:0;
+      background:var(--bg);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      z-index:1000; gap:2rem;
+      transition:opacity .9s var(--ease),transform .9s var(--ease);
+    }
+    #lock-screen.exit{opacity:0;transform:scale(1.04);pointer-events:none}
+    .lock-petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .lock-petals span{position:absolute;animation:petal-fall linear infinite;opacity:0}
+    .lock-deco{font-size:clamp(3.5rem,10vw,6rem);animation:float 4s ease-in-out infinite;filter:drop-shadow(0 0 28px var(--rose-glow));position:relative;z-index:1}
+    .lock-hint{font-family:var(--font-dis);font-style:italic;font-size:clamp(.95rem,3vw,1.25rem);color:var(--muted);text-align:center;letter-spacing:.05em;max-width:320px;line-height:1.75;position:relative;z-index:1}
+    .lock-hint em{color:var(--rose-light);font-style:normal}
+    .lock-form{display:flex;flex-direction:column;align-items:center;gap:1rem;width:min(340px,90vw);position:relative;z-index:1}
+    .lock-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.95rem 1.4rem;font-family:var(--font-body);font-size:1rem;color:var(--text);text-align:center;letter-spacing:.3em;outline:none;transition:border-color .3s,box-shadow .3s}
+    .lock-input:focus{border-color:var(--rose-dim);box-shadow:0 0 0 3px var(--rose-glow)}
+    .lock-btn{width:100%;background:linear-gradient(135deg,var(--wine),var(--rose),var(--wine));background-size:200% 100%;border:none;border-radius:14px;padding:.95rem;font-family:var(--font-dis);font-size:1.15rem;font-weight:600;color:#fff;cursor:pointer;letter-spacing:.12em;transition:background-position .5s,transform .2s,box-shadow .3s;animation:pulseRing 2.8s infinite}
+    .lock-btn:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 8px 28px var(--rose-glow)}
+    .lock-btn:active{transform:translateY(0)}
+    .lock-error{font-size:.88rem;color:var(--rose-light);min-height:1.2rem;text-align:center}
+
+    /* SITE */
+    #site{min-height:100vh;display:flex;flex-direction:column;opacity:0;position:relative;z-index:1;transition:opacity 1.2s var(--ease)}
+    #site.visible{opacity:1}
+    .top-banner{text-align:center;padding:.9rem 1.5rem;font-family:var(--font-dis);font-style:italic;font-size:clamp(.75rem,2.5vw,.92rem);color: #d4af64;
+  text-shadow: 0 0 18px rgba(212,175,100,.35);letter-spacing:.1em;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(200,104,122,.07) 0%,transparent 100%)}
+
+    /* NAV */
+    nav{position:sticky;top:0;background:rgba(13,10,15,.88);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid var(--border);z-index:100;display:flex;justify-content:center;gap:clamp(.4rem,4vw,2.5rem);padding:.75rem 1rem}
+    .nav-btn{display:flex;flex-direction:column;align-items:center;gap:.28rem;background:none;border:none;cursor:pointer;padding:.5rem .9rem;border-radius:12px;color:var(--muted);transition:background .3s,color .3s,transform .25s}
+    .nav-btn:hover,.nav-btn.active{background:rgba(200,104,122,.12);color:var(--rose-light);transform:translateY(-2px)}
+    .nav-btn.active .nav-icon{filter:drop-shadow(0 0 6px var(--rose-glow))}
+    .nav-icon{font-size:1.45rem}
+    .nav-label{font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;font-weight:500;white-space:nowrap}
+
+    /* LAYOUT */
+    .section-wrap{flex:1;padding:clamp(2rem,6vw,4rem) clamp(1rem,5vw,2rem);max-width:880px;margin:0 auto;width:100%}
+    .section{display:none}
+    .section.active{display:block;animation:fadeUp .65s var(--ease) both}
+    .section-title{font-family:var(--font-dis);font-size:clamp(1.9rem,5.5vw,2.9rem);color:var(--rose-light);text-align:center;margin-bottom:2.5rem;font-weight:300;letter-spacing:.06em}
+    .section-title::after{content:'';display:block;width:48px;height:1px;background:linear-gradient(90deg,transparent,var(--rose),transparent);margin:.7rem auto 0}
+
+    /* INTRO */
+    #intro-text{font-family:var(--font-dis);font-size:clamp(1.05rem,2.8vw,1.25rem);line-height:2.1;color:var(--text);font-weight:300;max-width:680px;margin:0 auto}
+    #intro-text p{margin-bottom:1.4rem}
+    .cursor-blink{display:inline-block;width:2px;height:1.1em;background:var(--rose);vertical-align:middle;animation:blink 1s infinite}
+    .intro-sign{font-family:var(--font-dis);font-style:italic;font-size:1.4rem;color:#d4af64;text-align:right;margin-top:1.5rem;animation:shimmer 3s ease-in-out infinite}
+
+    /* ── MUSIC NEW LAYOUT ── */
+    .player-hero{border-radius:18px;overflow:hidden;border:1px solid var(--border-hi);background:#000;margin-bottom:2rem;box-shadow:0 16px 60px rgba(0,0,0,.6),0 0 0 1px var(--border);animation:fadeUp .5s var(--ease) both;display:none}
+    .player-hero.visible{display:block}
+    .player-hero iframe{width:100%;aspect-ratio:16/9;display:block;border:none}
+    .player-hero-info{display:flex;align-items:center;gap:1rem;padding:.9rem 1.3rem;background:var(--card);border-top:1px solid var(--border)}
+    .player-hero-disc{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--wine),var(--rose));display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;transition:animation .3s}
+    .player-hero-disc.spinning{animation:spin 3s linear infinite}
+    .player-hero-name{font-family:var(--font-dis);font-size:1.05rem;color:var(--rose-light);font-weight:400;line-height:1.3}
+    .player-hero-artist{font-size:.78rem;color:var(--muted);margin-top:.1rem}
+
+    .playlist-header{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+    .playlist-header-title{font-family:var(--font-dis);font-size:1.15rem;color:var(--muted);font-weight:300;letter-spacing:.06em;white-space:nowrap}
+    .playlist-header-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+
+    .playlist{display:flex;flex-direction:column;gap:.5rem}
+
+    .track{display:grid;grid-template-columns:28px 72px 1fr auto;align-items:center;gap:1rem;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.7rem 1rem;cursor:pointer;transition:background .25s,border-color .25s,transform .25s,box-shadow .25s}
+    .track:hover{background:var(--card-hover);border-color:var(--border-hi);transform:translateX(4px);box-shadow:-4px 0 20px rgba(200,104,122,.1)}
+    .track.playing{background:rgba(200,104,122,.09);border-color:var(--rose-dim);box-shadow:0 0 0 1px var(--rose-dim),-4px 0 24px var(--rose-glow)}
+    .track-num{font-size:.78rem;color:var(--muted);font-weight:500;text-align:center}
+    .track.playing .track-num{color:var(--rose)}
+    .track.playing .track-num-val{display:none}
+    .track.playing .track-num::before{content:'♫'}
+    .track-thumb{width:72px;height:44px;border-radius:8px;object-fit:cover;display:block;border:1px solid var(--border);transition:transform .25s}
+    .track:hover .track-thumb{transform:scale(1.05)}
+    .track-info{min-width:0}
+    .track-name{font-size:.9rem;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .track.playing .track-name{color:var(--rose-light)}
+    .track-artist{font-size:.75rem;color:var(--muted);margin-top:.15rem}
+    .track-play-btn{width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--muted);flex-shrink:0;transition:background .25s,color .25s,border-color .25s}
+    .track:hover .track-play-btn{background:var(--rose-dim);border-color:var(--rose-dim);color:#fff}
+    .track.playing .track-play-btn{background:var(--rose);border-color:var(--rose);color:#fff;animation:pulseRing 2s infinite}
+
+    /* CURIOSIDADES */
+    .curio-grid{display:flex;flex-direction:column;gap:1.3rem}
+    .curio-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.7rem 1.9rem;position:relative;overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s}
+    .curio-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--rose),transparent)}
+    .curio-card::after{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--rose-glow) 0%,transparent 70%);pointer-events:none}
+    .curio-card:hover{transform:translateX(5px);box-shadow:-5px 0 28px rgba(200,104,122,.12)}
+    .curio-icon{font-size:2rem;margin-bottom:.7rem}
+    .curio-title{font-family:var(--font-dis);font-size:1.35rem;color:var(--rose-light);margin-bottom:.65rem;font-weight:400}
+    .curio-text{font-size:.93rem;line-height:1.9;color:var(--text);font-weight:300}
+    .curio-text em{color:var(--rose-light);font-style:normal;font-weight:500}
+
+    /* MENSAGEM */
+    .msg-body{font-family:var(--font-dis);font-size:clamp(1.05rem,2.8vw,1.22rem);line-height:2.1;color:var(--text);font-weight:300;max-width:680px;margin:0 auto 3rem}
+    .msg-body p{margin-bottom:1.3rem}
+    .verses-title{font-family:var(--font-dis);font-style:italic;font-size:1.05rem;color:#d4af64;text-align:center;margin-bottom:1.5rem;letter-spacing:.1em}
+    .verses-row{display:flex;flex-wrap:wrap;gap:.9rem;justify-content:center;margin-bottom:.9rem}
+    .verse-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.3rem;flex:1 1 190px;max-width:250px;text-align:center;transition:transform .3s,box-shadow .3s,border-color .3s;position:relative;overflow:hidden}
+    .verse-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(200,104,122,.08) 0%,transparent 70%)}
+    .verse-card:hover{transform:translateY(-5px);border-color:var(--border-hi);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+    .verse-ref{font-family:var(--font-dis);font-size:1rem;color:var(--rose);font-weight:600;margin-bottom:.5rem}
+    .verse-text{font-family:var(--font-dis);font-style:italic;font-size:.86rem;color:var(--muted);line-height:1.65}
+    .thread-wrap{margin-top:2.8rem;padding:2.2rem 2rem;background:var(--card);border:1px solid var(--border);border-radius:20px;position:relative;overflow:hidden}
+    .thread-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(107,36,56,.25) 0%,transparent 70%);pointer-events:none}
+    .thread-wrap::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#b83050,transparent)}
+    .thread-icon{font-size:2.2rem;text-align:center;margin-bottom:.9rem}
+    .thread-title{font-family:var(--font-dis);font-size:1.5rem;color:#d97088;text-align:center;margin-bottom:1.2rem;font-weight:400;letter-spacing:.04em}
+    .thread-text{font-family:var(--font-dis);font-size:clamp(1rem,2.5vw,1.12rem);line-height:2.05;color:var(--text);font-weight:300;font-style:italic;text-align:center;position:relative;z-index:1}
+    .site-footer{text-align:center;padding:1.8rem 1rem;font-size:.75rem;color:#d4af64;border-top:1px solid var(--border);font-family:var(--font-dis);font-style:italic;letter-spacing:.1em}
+
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--rose-dim);border-radius:10px}
+
+    @media(max-width:520px){
+      .nav-label{display:none}
+      .nav-btn{padding:.5rem .55rem}
+      .track{grid-template-columns:20px 56px 1fr auto;gap:.55rem;padding:.6rem .7rem}
+      .track-thumb{width:56px;height:35px}
+      .verse-card{max-width:100%;flex:1 1 130px}
+      .curio-card{padding:1.3rem 1.2rem}
+    }
+  </style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <div class="lock-petals" id="petals"></div>
+  <div class="lock-deco">🌻</div>
+  <p class="lock-hint"><em>"</em>Só quem entende isso pode entrar…<em>"</em></p>
+  <div class="lock-form">
+    <input type="password" id="password-input" class="lock-input" placeholder="••••••••" autocomplete="off" autofocus />
+    <div class="lock-error" id="lock-error"></div>
+    <button class="lock-btn" onclick="checkPassword()">Entrar ✦</button>
+  </div>
+</div>
+
+<div id="site" class="hidden">
+  <div class="top-banner">✦ &nbsp; Se um dia você esquecer quem você é… volta aqui. &nbsp; ✦</div>
+
+  <nav>
+    <button class="nav-btn active" onclick="showSection('intro',this)"><span class="nav-icon">💌</span><span class="nav-label">Introdução</span></button>
+    <button class="nav-btn" onclick="showSection('musicas',this)"><span class="nav-icon">🎧</span><span class="nav-label">Músicas</span></button>
+    <button class="nav-btn" onclick="showSection('curiosidades',this)"><span class="nav-icon">🌻</span><span class="nav-label">Curiosidades</span></button>
+    <button class="nav-btn" onclick="showSection('mensagem',this)"><span class="nav-icon">📜</span><span class="nav-label">Mensagem</span></button>
+  </nav>
+
+  <main class="section-wrap">
+
+    <section id="section-intro" class="section active">
+      <h2 class="section-title">Uma carta pra você</h2>
+      <div id="intro-text"></div>
+    </section>
+
+    <section id="section-musicas" class="section">
+      <h2 class="section-title">Músicas que falam de você</h2>
+      <div class="player-hero" id="player-hero">
+        <iframe id="player-iframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        <div class="player-hero-info">
+          <div class="player-hero-disc" id="disc-icon">🎵</div>
+          <div>
+            <div class="player-hero-name" id="player-name">—</div>
+            <div class="player-hero-artist" id="player-artist">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="playlist-header">
+        <span class="playlist-header-title">♫ &nbsp; Playlist</span>
+        <div class="playlist-header-line"></div>
+      </div>
+      <div class="playlist" id="playlist"></div>
+    </section>
+
+    <section id="section-curiosidades" class="section">
+      <h2 class="section-title">O universo te escolheu em setembro</h2>
+      <div class="curio-grid" id="curio-grid"></div>
+    </section>
+
+    <section id="section-mensagem" class="section">
+      <h2 class="section-title">Para quando a saudade apertar</h2>
+      <div class="msg-body">
+        <p>
+Eu não escrevo isso esperando mudar nada, nem esperando respostas ou decisões… eu escrevo porque algumas coisas simplesmente não cabem dentro do peito, e você me ensinou isso, mesmo sem perceber.
+<br><br>
+Você ficou em detalhes pequenos, no cheiro que insiste em permanecer, nas lembranças que aparecem sem aviso, na sensação de presença mesmo quando não tem ninguém ali.
+<br><br>
+E isso não é comum. Você não é comum.
+<br><br>
+Você não é um peso, não é alguém difícil de amar… você é alguém que viveu, que sentiu, que carregou coisas que poucos entenderiam, e mesmo assim continua sendo capaz de amar.
+<br><br>
+Isso não diminui você. Isso te torna única.
+<br><br>
+Eu sei que escolher caminhos não é simples, principalmente quando um deles já é conhecido e o outro é completamente incerto… mas isso aqui não é sobre escolha.
+<br><br>
+É só pra quando você precisar lembrar, nos dias em que tudo parecer confuso ou pesado…
+<br><br>
+que você já foi vista de verdade,<br>
+que você já foi importante de verdade,<br>
+e que você continua sendo uma mulher incrível…
+<br><br>
+mesmo quando não consegue enxergar isso.
+</p>
+      </div>
+      <p class="verses-title">✦ &nbsp; Palavras que o tempo não apaga &nbsp; ✦</p>
+      <div class="verses-row" id="verses-row-1"></div>
+      <div class="verses-row" id="verses-row-2"></div>
+      <div class="thread-wrap">
+        <div class="thread-icon">🔴</div>
+        <h3 class="thread-title">A Lenda do Fio Vermelho do Destino</h3>
+        <p class="thread-text">
+          Dizem os japoneses que existe um fio vermelho invisível que conecta,
+          desde sempre, as pessoas que estão destinadas a se encontrar.
+          Esse fio pode esticar, enrolar, emaranhar-se com o tempo e a distância mas ele jamais se rompe.<br /><br />
+          Não importa quantas curvas a vida faça, quantas noites sejam longas demais,
+          quantas vezes os caminhos pareçam se afastar
+          quem é do seu fio, chega. Sempre chega.<br /><br />
+          E eu acredito que algumas pessoas nascem carregando esse fio preso no coração,
+          como se o destino já soubesse que elas eram necessárias no mundo.
+          Você é uma dessas pessoas.
+        </p>
+      </div>
+    </section>
+
+  </main>
+  <footer class="site-footer">Feito com amor ✦ só pra você</footer>
+</div>
+
+<script>
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['I','J','C'].includes(e.key))||(e.ctrlKey&&e.key==='U'))e.preventDefault();
+});
+
+// Falling petals on lock screen
+(function(){
+  const c=document.getElementById('petals');
+  const sym=['🌸','✦','·','❀','✿','·','♡'];
+  for(let i=0;i<24;i++){
+    const s=document.createElement('span');
+    s.textContent=sym[Math.floor(Math.random()*sym.length)];
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(5+Math.random()*8)+'s';
+    s.style.animationDelay=(Math.random()*7)+'s';
+    s.style.fontSize=(.6+Math.random()*.8)+'rem';
+    c.appendChild(s);
+  }
+})();
+
+function checkPassword(){
+  const val=document.getElementById('password-input').value.trim();
+  const err=document.getElementById('lock-error');
+  if(val==='beru2209'){
+    const lock=document.getElementById('lock-screen');
+    const site=document.getElementById('site');
+    lock.classList.add('exit');
+    setTimeout(()=>{
+      lock.classList.add('hidden');
+      site.classList.remove('hidden');
+      requestAnimationFrame(()=>site.classList.add('visible'));
+      startTypewriter();
+    },900);
+  } else {
+    err.textContent='Não era essa… tenta de novo 🌸';
+    document.getElementById('password-input').value='';
+    document.getElementById('password-input').focus();
+  }
+}
+document.getElementById('password-input').addEventListener('keydown',e=>{if(e.key==='Enter')checkPassword();});
+
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id!=='musicas') stopPlayer();
+}
+
+const introLines=[
+  "Oi… eu não sei em que momento você decidiu se esconder de si mesma,",
+  "mas eu sei que ainda existe algo em você que continua brilhando, mesmo nos dias em que você acha que perdeu isso.",
+  "",
+  "Você é daquelas pessoas que não precisam fazer esforço pra marcar alguém,",
+  "porque é algo natural, está no jeito que você fala, no jeito que cuida, no jeito que sente tudo com intensidade.",
+  "",
+  "Talvez o mundo tenha te feito acreditar que você precisa ser menos…",
+  "menos intensa, menos sensível, menos você.",
+  "",
+  "Mas a verdade é o contrário.",
+  "",
+  "O que você tem não é exagero, é raridade.",
+  "Você carrega dentro de si uma força silenciosa, daquelas que ninguém percebe de primeira, mas que sustenta tudo.",
+  "",
+  "E mesmo quando você acha que só está sobrevivendo,",
+  "tem algo em você que ainda insiste em viver.",
+  "",
+  "Eu sei que existem dias em que você não se reconhece,",
+  "dias em que parece que aquela versão sua mais leve ficou em algum lugar do caminho…",
+  "mas ela não foi embora.",
+  "",
+  "Ela ainda está aí.",
+  "Em cada detalhe, em cada gesto, em cada vez que você escolhe continuar.",
+  "",
+  "E talvez você não veja isso com clareza…",
+  "talvez ninguém tenha te mostrado isso do jeito certo…",
+  "mas eu vi.",
+  "",
+  "E é impossível não admirar alguém como você.",
+  "",
+  "Se um dia você esquecer quem você é… volta aqui.",
+  "",
+  "Isso aqui existe só pra te lembrar."
+];
+
+function startTypewriter(){
+  const container=document.getElementById('intro-text');
+  const cursor=document.createElement('span');
+  cursor.className='cursor-blink';
+  container.appendChild(cursor);
+  let lineIdx=0,charIdx=0,currentP=null;
+  function type(){
+    if(lineIdx>=introLines.length){
+      cursor.remove();
+      const sign=document.createElement('p');
+      sign.className='intro-sign';
+      sign.textContent='— Com carinho ✦';
+      container.appendChild(sign);
+      return;
+    }
+    const line=introLines[lineIdx];
+    if(charIdx===0){
+      if(line===''){
+        container.insertBefore(document.createElement('br'),cursor);
+        lineIdx++;charIdx=0;setTimeout(type,180);return;
+      }
+      currentP=document.createElement('p');
+      container.insertBefore(currentP,cursor);
+    }
+    if(charIdx<line.length){currentP.textContent+=line[charIdx];charIdx++;setTimeout(type,26);}
+    else{lineIdx++;charIdx=0;setTimeout(type,340);}
+  }
+  setTimeout(type,600);
+}
+
+const songs=[
+  {name:'I Wanna Be Yours',  artist:'Arctic Monkeys',   ytId:'uCluqnZummc'},
+  {name:'Here With Me',      artist:'d4vd',             ytId:'6T0Q73HwbFY'},
+  {name:'Infinity',          artist:'Jaymes Young',     ytId:'osrH9M87RsU'},
+  {name:'Double Take',       artist:'dhruv',            ytId:'jqi_P_PU5es'},
+  {name:'Say Yes to Heaven', artist:'Lana Del Rey',     ytId:'ppN-BOTKWbk'},
+  {name:'Until I Found You', artist:'Stephen Sanchez',  ytId:'1NPB5hM7cT8'},
+  {name:'Dandelions',        artist:'Ruth B.',          ytId:'3Cm3mXJ4Lkk'},
+  {name:'Stereo Hearts',     artist:'Gym Class Heroes', ytId:'-K9O9stYapQ'},
+  {name:'Die For You',       artist:'The Weeknd',       ytId:'jU2SKDEYfQs'},
+  {name:'Love Me Like You Do',artist:'Ellie Goulding',  ytId:'3GnYWI_Vd6I'},
+];
+
+const playlistEl=document.getElementById('playlist');
+songs.forEach((s,i)=>{
+  const row=document.createElement('div');
+  row.className='track'; row.id='track-'+i;
+  row.innerHTML=`
+    <div class="track-num"><span class="track-num-val">${i+1}</span></div>
+    <img class="track-thumb" src="https://img.youtube.com/vi/${s.ytId}/mqdefault.jpg" alt="${s.name}" loading="lazy"/>
+    <div class="track-info">
+      <div class="track-name">${s.name}</div>
+      <div class="track-artist">${s.artist}</div>
+    </div>
+    <div class="track-play-btn">▶</div>`;
+  row.addEventListener('click',()=>playTrack(s,i));
+  playlistEl.appendChild(row);
+});
+
+function playTrack(song,idx){
+  document.querySelectorAll('.track').forEach(t=>t.classList.remove('playing'));
+  document.getElementById('track-'+idx).classList.add('playing');
+  const hero=document.getElementById('player-hero');
+  const iframe=document.getElementById('player-iframe');
+  iframe.src=`https://www.youtube.com/embed/${song.ytId}?autoplay=1&rel=0&modestbranding=1`;
+  document.getElementById('player-name').textContent=song.name;
+  document.getElementById('player-artist').textContent=song.artist;
+  hero.classList.add('visible');
+  document.getElementById('disc-icon').classList.add('spinning');
+  setTimeout(()=>hero.scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+
+function stopPlayer(){
+  const hero=document.getElementById('player-hero');
+  document.getElementById('player-iframe').src='';
+  hero.classList.remove('visible');
+  document.querySelectorAll('.track').forEach(t=>t.classList.remove('playing'));
+  document.getElementById('disc-icon').classList.remove('spinning');
+}
+
+const curios=[
+  {icon:'🌅',title:'Um dia que o mundo mudou',
+   text:`Você nasceu no dia <em>22 de setembro</em> a véspera do início da primavera no hemisfério sul. Não é uma coincidência bonita? O mundo estava se preparando para florescer, e escolheu esse exato momento para te receber. Como se a natureza soubesse que precisava de mais uma razão para ser bonita.`},
+  {icon:'🌸',title:'A chegada da primavera',
+   text:`O dia 23 de setembro marca o equinócio de primavera o momento em que a luz e a escuridão se equilibram perfeitamente. Você nasce justamente nessa fronteira, nesse instante de equilíbrio. Talvez por isso carregue essa dualidade tão bonita: a força de quem atravessou invernos e a leveza de quem sabe florescer.`},
+  {icon:'🌻',title:'O girassol e você',
+   text:`O girassol é uma das poucas flores que <em>segue o sol</em>. Quando jovem, ele se vira em direção à luz durante todo o dia. Mas quando amadurece, ele para e passa a encarar o leste, a direção do nascer do sol. Ele não persegue mais a luz: ele <em>se torna</em> a luz que os outros buscam. Isso é exatamente o que você é para quem te conhece.`},
+  {icon:'✨',title:'Virgem a constelação dos que sentem fundo',
+   text:`Nascida sob Virgem, você carrega a energia de quem <em>percebe os detalhes que os outros ignoram</em>. Não porque seja pequena mas porque cuida. Porque importa. Virgo é o signo da entrega, do cuidado discreto, da inteligência que não precisa se mostrar para ser real. É o signo das pessoas que amam de verdade.`},
+  {icon:'🔮',title:'O que setembro diz sobre você',
+   text:`Setembro vem do latim <em>septem</em>, sete o número da espiritualidade, da sabedoria e do mistério. Os que nascem em setembro costumam ter um mundo interno mais rico do que qualquer um imagina. São pensativos, sensíveis, observadores. São o tipo de pessoa que você nunca esquece depois de conhecer de verdade.`},
+];
+
+const curiog=document.getElementById('curio-grid');
+curios.forEach(c=>{
+  const card=document.createElement('div');
+  card.className='curio-card';
+  card.innerHTML=`<div class="curio-icon">${c.icon}</div><h3 class="curio-title">${c.title}</h3><p class="curio-text">${c.text}</p>`;
+  curiog.appendChild(card);
+});
+
+const verses=[
+  {ref:'1 Coríntios 13:4', text:'O amor é paciente, o amor é bondoso. Não inveja, não se vangloria, não se orgulha.'},
+  {ref:'Romanos 12:10',    text:'Amai-vos uns aos outros com amor fraternal, preferindo-vos em honra uns aos outros.'},
+  {ref:'1 João 4:19',      text:'Nós amamos porque ele nos amou primeiro.'},
+  {ref:'Efésios 4:2',      text:'Com toda a humildade e mansidão, com longanimidade, suportando-vos uns aos outros em amor.'},
+  {ref:'Provérbios 10:12', text:'O ódio desperta contendas, mas o amor cobre todas as transgressões.'},
+];
+
+function makeVerse(v){
+  const card=document.createElement('div');
+  card.className='verse-card';
+  card.innerHTML=`<div class="verse-ref">${v.ref}</div><div class="verse-text">"${v.text}"</div>`;
+  return card;
+}
+verses.slice(0,3).forEach(v=>document.getElementById('verses-row-1').appendChild(makeVerse(v)));
+verses.slice(3).forEach(v=>document.getElementById('verses-row-2').appendChild(makeVerse(v)));
+</script>
+</body>
+</html>
